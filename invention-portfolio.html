@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나만의 발명 아이디어 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7EF;
+    --panel:#FFFFFF;
+    --ink:#23303A;
+    --muted:#7A8493;
+    --line:#E7E1D3;
+    --bulb:#F4A340;
+    --c-idea:#4C7CF0;
+    --c-add:#E76F51;
+    --c-sub:#2A9D8F;
+    --c-rev:#6A4C93;
+    --c-shape:#EE9B3A;
+    --c-mat:#3D7FA6;
+    --c-size:#D9B23A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image: radial-gradient(circle at 1px 1px, #00000008 1px, transparent 0);
+    background-size: 22px 22px;
+    color:var(--ink);
+    font-family:'Gowun Dodum', sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Do Hyeon', sans-serif; font-weight:400;}
+
+  .app{ max-width:960px; margin:0 auto; padding:28px 20px 80px; }
+
+  header.top{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .bulb-mark{
+    width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE6B8, var(--bulb) 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px; box-shadow:0 0 0 6px #F4A34022; flex-shrink:0;
+  }
+  header.top h1{font-size:1.5rem;margin:0;letter-spacing:.02em;}
+  header.top p{margin:2px 0 0;color:var(--muted);font-size:.88rem;}
+
+  .info-row{ display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px; }
+  .info-row input{
+    font-family:'Gowun Dodum',sans-serif;
+    padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--panel); font-size:.92rem; color:var(--ink); outline:none;
+  }
+  .info-row input:focus{border-color:var(--bulb);}
+  .info-row input.name{width:140px;}
+  .info-row input.klass{width:110px;}
+
+  .apikey-box{
+    border:1.5px dashed var(--line); border-radius:14px; padding:12px 16px;
+    margin-bottom:22px; background:#FCFBF8;
+  }
+  .apikey-box summary{
+    cursor:pointer; font-family:'Do Hyeon',sans-serif; font-size:.85rem; color:var(--muted);
+    list-style:none; display:flex; align-items:center; gap:6px;
+  }
+  .apikey-box summary::-webkit-details-marker{ display:none; }
+  .apikey-box .apikey-body{ margin-top:12px; }
+  .apikey-box input{
+    width:100%; max-width:420px; padding:9px 14px; border:1.5px solid var(--line);
+    border-radius:10px; font-family:'Gowun Dodum',sans-serif; font-size:.88rem;
+  }
+  .apikey-box .apikey-note{ font-size:.78rem; color:var(--muted); line-height:1.6; margin-top:8px; max-width:560px; }
+  .apikey-status{
+    display:inline-flex; align-items:center; gap:5px; font-size:.75rem;
+    padding:3px 10px; border-radius:999px; margin-left:auto;
+  }
+  .apikey-status.on{ background:#E4F5EC; color:#1F7A4D; }
+  .apikey-status.off{ background:#F0EEE8; color:#8A8478; }
+
+  .stepper{ display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:20px; scrollbar-width:thin; }
+  .step-dot{
+    flex:0 0 auto; display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:8px 16px;border-radius:12px;cursor:pointer;
+    border:1.5px solid transparent; transition:all .25s ease; min-width:80px; background:transparent;
+  }
+  .step-dot .circ{
+    width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px; color:#fff; background:var(--line);
+    transition:all .25s ease; position:relative;
+  }
+  .step-dot.done .circ{ box-shadow:0 0 0 3px currentColor22; }
+  .step-dot .circ.filled{ background:var(--dot-color); }
+  .step-dot span.lbl{font-size:.75rem;color:var(--muted);white-space:nowrap;}
+  .step-dot.active{background:var(--panel); border-color:var(--line); box-shadow:0 2px 10px #00000008;}
+  .step-dot.active span.lbl{color:var(--ink);font-weight:600;}
+  .step-dot.done .circ:not(.filled){background:#C9D4CE;}
+  .check-mark{position:absolute; inset:0; display:flex;align-items:center;justify-content:center; font-size:16px;}
+
+  .card{
+    background:var(--panel); border:1.5px solid var(--line); border-radius:20px;
+    padding:30px 28px; box-shadow:0 4px 24px #00000006; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:var(--accent, var(--bulb));
+  }
+  .tech-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'Do Hyeon',sans-serif; font-size:.78rem; letter-spacing:.04em;
+    color:#fff; background:var(--accent,var(--bulb));
+    padding:5px 12px;border-radius:999px; margin-bottom:14px;
+  }
+  .card h2{font-size:1.55rem;margin:0 0 8px;}
+  .card .desc{color:var(--muted); font-size:.95rem; line-height:1.7; margin-bottom:18px;}
+  .example-box{
+    background:#F7F3E9; border:1px dashed var(--line); border-radius:12px;
+    padding:12px 16px; font-size:.85rem; color:#8a6d3b; margin-bottom:18px; line-height:1.6;
+  }
+  .example-box b{color:#5c4520;}
+
+  textarea{
+    width:100%; min-height:130px; font-family:'Gowun Dodum',sans-serif;
+    font-size:.98rem; line-height:1.7; padding:16px; border:1.5px solid var(--line);
+    border-radius:14px; resize:vertical; outline:none; color:var(--ink); background:#FCFBF8;
+  }
+  textarea:focus{ border-color:var(--accent,var(--bulb)); background:#fff; }
+
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:26px; }
+  .btn{
+    font-family:'Do Hyeon',sans-serif; font-size:.95rem; padding:11px 22px;
+    border-radius:12px; border:none; cursor:pointer; transition:.2s;
+  }
+  .btn.primary{ background:var(--ink); color:#fff; }
+  .btn.primary:hover{ background:#0f1720; }
+  .btn.ghost{ background:transparent; color:var(--muted); border:1.5px solid var(--line); }
+  .btn.ghost:hover{ border-color:var(--muted); color:var(--ink); }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .intro-hero{ text-align:center; padding:10px 0 6px; }
+  .intro-hero .bulb-big{ font-size:52px; display:inline-block; animation: flicker 3.2s ease-in-out infinite; }
+  @keyframes flicker{
+    0%,100%{ filter:drop-shadow(0 0 0px #F4A340); }
+    50%{ filter:drop-shadow(0 0 14px #F4A34099); }
+  }
+  .intro-hero h2{ font-size:1.9rem; margin:10px 0 6px; }
+  .intro-hero p{ color:var(--muted); font-size:.95rem; }
+
+  .final-grid{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:6px; }
+  .final-field label{
+    display:block; font-family:'Do Hyeon',sans-serif; font-size:.85rem;
+    color:var(--muted); margin-bottom:6px;
+  }
+  .final-field input, .final-field textarea{
+    width:100%; padding:10px 14px; border:1.5px solid var(--line);
+    border-radius:10px; font-family:'Gowun Dodum',sans-serif; font-size:.95rem; background:#FCFBF8;
+  }
+
+  .img-drop{
+    border:2px dashed var(--line); border-radius:14px; padding:20px;
+    text-align:center; color:var(--muted); font-size:.88rem; cursor:pointer; background:#FCFBF8;
+  }
+  .img-drop img{ max-width:100%; max-height:220px; border-radius:10px; margin-top:10px; }
+
+  .export-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+  footer.foot{ text-align:center; color:#B7BEC7; font-size:.75rem; margin-top:36px; }
+
+  .ai-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Do Hyeon',sans-serif; font-size:.88rem;
+    padding:9px 16px; border-radius:999px; border:1.5px solid var(--accent,var(--bulb));
+    background:#fff; color:var(--accent,var(--bulb)); cursor:pointer;
+    transition:.2s; margin-top:14px;
+  }
+  .ai-btn:hover:not(:disabled){ background:var(--accent,var(--bulb)); color:#fff; }
+  .ai-btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .ai-feedback-box{
+    margin-top:14px; padding:16px 18px; border-radius:14px;
+    background:#F4F0FF; border:1.5px solid #E0D6FF;
+    font-size:.92rem; line-height:1.75; color:#3B2E63;
+  }
+  .ai-feedback-box.fallback{ background:#FFF6EC; border-color:#F5DDB8; color:#6B4A1E; }
+  .ai-feedback-box .ai-tag{
+    font-family:'Do Hyeon',sans-serif; font-size:.78rem; color:#7C5CD6;
+    display:flex; align-items:center; gap:6px; margin-bottom:8px;
+  }
+  .ai-feedback-box.fallback .ai-tag{ color:#B5791E; }
+  .ai-feedback-box.loading .ai-body{ color:#9A8FC2; }
+  .ai-feedback-box.error{ background:#FFF0EE; border-color:#FFD4CC; color:#9A3B2A; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .tag-chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .tag-chip{
+    font-size:.8rem; padding:6px 13px; border-radius:999px;
+    background:#fff; color:var(--muted); border:1.5px solid var(--line);
+    cursor:pointer; transition:.2s; font-family:'Gowun Dodum',sans-serif;
+  }
+  .tag-chip:hover{ border-color:var(--chip-color); }
+  .tag-chip.active{ background:var(--chip-color); color:#fff; border-color:var(--chip-color); }
+  .tag-hint{ font-size:.78rem; color:var(--muted); margin:14px 0 0; }
+  .tag-desc-note{
+    margin-top:10px; font-size:.8rem; color:#5c4520; background:#FFF8E9;
+    border:1px solid #F3DFA8; border-radius:10px; padding:8px 12px; line-height:1.6;
+  }
+
+  .history-list{ margin-top:22px; display:flex; flex-direction:column; gap:16px; }
+  .history-item{ border-left:3px solid var(--accent,var(--bulb)); padding:6px 0 6px 16px; }
+  .history-item .h-label{
+    font-family:'Do Hyeon',sans-serif; font-size:.8rem; color:var(--accent,var(--bulb)); margin-bottom:4px;
+  }
+  .history-item .h-text{ font-size:.92rem; color:var(--ink); line-height:1.6; margin-bottom:10px; white-space:pre-wrap; }
+  .history-item .h-fb{
+    font-size:.86rem; color:#5c4d80; background:#F7F4FF; border-radius:10px;
+    padding:10px 14px; line-height:1.65; margin-bottom:4px;
+  }
+  .history-item .h-fb.fallback{ background:#FFF6EC; color:#6B4A1E; }
+  .history-item .h-fb .h-fb-tag{ font-family:'Do Hyeon',sans-serif; font-size:.72rem; color:#8b6fd6; margin-bottom:4px; }
+  .history-item .h-fb.fallback .h-fb-tag{ color:#B5791E; }
+
+  .used-tags-row{ display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 24px; }
+  .used-tag-pill{
+    font-size:.82rem; padding:6px 14px; border-radius:999px; color:#fff;
+    font-family:'Do Hyeon',sans-serif;
+  }
+  .growth-empty{ color:#B7BEC7; font-size:.85rem; }
+
+  .img-desc-box{
+    margin-top:14px; padding:16px 18px; border-radius:14px;
+    background:#EFF7F4; border:1.5px solid #CDE8DC; font-size:.9rem;
+    line-height:1.75; color:#22503B; white-space:pre-wrap;
+  }
+
+  @media print{
+    body{ background:#fff; }
+    .stepper, .nav-row, header.top .bulb-mark, .info-row, .apikey-box, .export-row, .btn, .ai-btn{ display:none !important; }
+    .card{ box-shadow:none; border:none; padding:0; }
+    .app{ padding:0; }
+    #view-final{ display:block !important; }
+    .step-view:not(#view-final){ display:none !important; }
+  }
+
+  @media (max-width:600px){
+    .card{ padding:22px 18px; }
+    .info-row input.name, .info-row input.klass{ width:auto; flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="bulb-mark">💡</div>
+    <div>
+      <h1>나만의 발명 아이디어 노트</h1>
+      <p>자유롭게 생각하고, 피드백을 받으며 아이디어를 키워요</p>
+    </div>
+  </header>
+
+  <div class="info-row">
+    <input class="klass" id="stuClass" placeholder="예) 6학년 3반" />
+    <input class="name" id="stuName" placeholder="이름" />
+  </div>
+
+  <details class="apikey-box" id="apikeyBox">
+    <summary>⚙️ (선생님용) 실시간 AI 피드백 설정 <span class="apikey-status off" id="apikeyStatus">기본 질문 카드 사용 중</span></summary>
+    <div class="apikey-body">
+      <input type="password" id="apiKeyInput" placeholder="Claude API 키 (sk-ant-...) — 비워두면 기본 질문 카드로 작동해요" />
+      <div class="apikey-note">
+        API 키를 넣지 않아도 앱은 정상 작동해요. 다만 진짜 AI 대신, 미리 준비된 다양한 "생각을 넓히는 질문"이 랜덤으로 나와요.<br>
+        실제 Claude AI가 학생 글을 읽고 맞춤 피드백을 주길 원하시면, <b>Anthropic 콘솔</b>에서 <b>지출 한도를 설정한 API 키</b>를 발급받아 여기 입력하세요.<br>
+        ⚠️ 이 키는 브라우저에만 저장되고 새로고침하면 사라져요. 다만 학생들에게 같은 파일을 공유하면 그 키가 학생 화면에서도 그대로 보이고 사용돼요 — 반드시 낮은 지출 한도를 걸어두세요.
+      </div>
+    </div>
+  </details>
+
+  <div class="stepper" id="stepper"></div>
+  <div id="views"></div>
+
+  <footer class="foot">실과 · 발명과 문제 해결 · 나만의 발명 포트폴리오</footer>
+</div>
+
+<script>
+const TECHNIQUES = [
+  { id:'add', title:'더하기', emoji:'➕', color:'var(--c-add)', desc:'서로 다른 물건이나 기능을 합쳤어요.', example:'예) 지우개 달린 연필' },
+  { id:'sub', title:'빼기', emoji:'➖', color:'var(--c-sub)', desc:'불필요하거나 불편한 부분을 없앴어요.', example:'예) 씨 없는 수박' },
+  { id:'rev', title:'반대', emoji:'🔄', color:'var(--c-rev)', desc:'방향, 순서, 위치를 거꾸로 뒤집었어요.', example:'예) 거꾸로 세우는 케첩 통' },
+  { id:'shape', title:'모양 바꾸기', emoji:'🔷', color:'var(--c-shape)', desc:'물건의 생김새를 바꿨어요.', example:'예) 삼각형 김밥' },
+  { id:'mat', title:'재료 바꾸기', emoji:'🧱', color:'var(--c-mat)', desc:'만드는 재료를 다른 것으로 바꿨어요.', example:'예) 유리컵 → 종이컵' },
+  { id:'size', title:'크기 바꾸기', emoji:'📏', color:'var(--c-size)', desc:'더 크게 혹은 더 작게 만들었어요.', example:'예) 휴대용 미니 선풍기' },
+];
+const TECH_BY_ID = Object.fromEntries(TECHNIQUES.map(t=>[t.id,t]));
+
+const STEPS = [
+  { id:'intro', label:'문제 발견', emoji:'🔍', color:'var(--bulb)' },
+  { id:'idea', label:'아이디어 발전소', emoji:'🚀', color:'var(--c-idea)' },
+  { id:'final', label:'완성', emoji:'🏆', color:'#4a5563' },
+];
+
+const state = {
+  stuName:'', stuClass:'',
+  // ⬇️ 여기 따옴표 안에 Anthropic API 키를 붙여넣으면, 학생들이 별도 입력 없이 바로 AI 피드백을 받아요.
+  // 예: apiKey: 'sk-ant-api03-xxxxxxxx...'
+  apiKey: '',
+  problem:'',
+  ideaDraft:'',
+  ideaHistory:[], // { text, feedback, isAI, techniques:[id,...] }
+  final:{ name:'', materials:'', desc:'', benefit:'', img:'' },
+  finalFeedback:null, // { text, isAI }
+  imgDescription:''
+};
+
+let current = 0;
+
+// ---- 질문 카드 (API 키 없을 때 기본으로 사용) ----
+const FALLBACK_PROMPTS = [
+  '정말 좋은 생각이에요! 여기에 다른 물건이나 기능을 하나 더 합친다면 어떻게 될까요? 🌟',
+  '좋아요! 혹시 필요 없는 부분을 하나 없앤다면 더 편리해질 수 있을까요?',
+  '재미있는 생각이네요! 반대로 순서나 방향을 뒤집으면 어떤 일이 생길까요?',
+  '좋은 시작이에요! 모양을 다르게 바꿔본다면 어떤 모습이 좋을까요?',
+  '흥미로운 생각이에요! 만드는 재료를 바꾼다면 무엇으로 바꾸고 싶나요?',
+  '멋져요! 크기를 더 크게 하거나 작게 만든다면 어떨까요?',
+  '좋은 출발이에요! 이 아이디어를 실제로 쓴다면 누가 가장 좋아할까요?',
+  '잘 생각했어요! 이 아이디어의 가장 좋은 점은 무엇인가요? 조금 더 자세히 설명해볼까요?',
+  '좋아요! 만약 친구가 이걸 쓴다고 상상하면, 어떤 점이 불편할 수도 있을까요?',
+  '재미있는 아이디어예요! 두 가지 이상의 방법을 함께 써본다면 어떨까요?'
+];
+function getFallbackFeedback(){
+  return FALLBACK_PROMPTS[Math.floor(Math.random()*FALLBACK_PROMPTS.length)];
+}
+
+async function askClaudeReal(systemPrompt, userPrompt){
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': state.apiKey.trim(),
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:1000,
+      system: systemPrompt,
+      messages:[ { role:'user', content:userPrompt } ]
+    })
+  });
+  if(!res.ok){
+    let extra = '';
+    try{ const j = await res.json(); extra = j && j.error && j.error.message ? j.error.message : ''; }catch(e){}
+    throw new Error('API 오류 ' + res.status + (extra ? ': ' + extra : ''));
+  }
+  const data = await res.json();
+  const textBlock = (data.content||[]).find(b=>b.type==='text');
+  return textBlock ? textBlock.text : '피드백을 받아오지 못했어요.';
+}
+
+// 통합 피드백 함수: 키가 있으면 실제 Claude API, 없으면 기본 질문 카드
+async function getTeacherFeedback(userPrompt){
+  if(state.apiKey.trim()){
+    const text = await askClaudeReal(TEACHER_SYSTEM_PROMPT, userPrompt);
+    return { text, isAI:true };
+  }
+  await new Promise(r=>setTimeout(r, 400));
+  return { text: getFallbackFeedback(), isAI:false };
+}
+
+const TEACHER_SYSTEM_PROMPT = `너는 초등학교 6학년 실과 수업에서 발명 아이디어를 도와주는 다정하고 격려를 잘 하는 보조 선생님이야.
+학생이 적은 글은 완성된 글이 아니라 아직 다듬는 중인 생각이라는 걸 기억해.
+피드백 규칙:
+- 반드시 한국어로, 초등학교 6학년이 이해하기 쉬운 말로 답한다.
+- 먼저 학생의 아이디어에서 좋은 점을 한 가지 구체적으로 칭찬한다.
+- 그다음 생각을 더 넓혀줄 수 있는 질문이나 제안을 1~2개 한다 (정답을 대신 알려주지 않고, 학생이 스스로 더 생각하게 유도한다).
+- '더하기', '빼기', '반대로 하기', '모양을 바꾸기', '재료를 바꾸기', '크기를 바꾸기' 같은 발명 기법 용어는 직접 언급하지 말고, 그런 방향으로 생각해볼 수 있게 자연스러운 질문으로만 유도한다.
+- 전체 길이는 3~5문장, 너무 길게 쓰지 않는다.
+- 이모지는 1개 정도만 자연스럽게 사용한다.
+- 존댓말을 쓰되 다정하고 편안한 말투로 쓴다.`;
+
+const ILLUSTRATOR_SYSTEM_PROMPT = `너는 초등학생의 발명품 설명을 듣고, 그림 그리기에 참고할 수 있도록 생생하게 시각적으로 묘사해주는 삽화가야.
+규칙:
+- 반드시 한국어로 답한다.
+- 발명품의 전체적인 생김새, 색깔, 각 부분의 모양과 배치, 크기 비교(예: 손바닥만한 크기) 등을 문단으로 자연스럽게 묘사한다.
+- 실제 존재하지 않는 과장된 상상이어도 좋으니, 학생이 적은 내용을 최대한 존중해서 구체화한다.
+- 4~6문장 정도로 쓰고, 너무 전문적인 용어는 쓰지 않는다.
+- 마지막 문장은 "이 설명을 참고해서 그림으로 그려보세요!" 같은 격려로 마무리한다.`;
+
+function el(tag, attrs={}, ...children){
+  const e = document.createElement(tag);
+  for(const k in attrs){
+    if(k==='class') e.className = attrs[k];
+    else if(k==='html') e.innerHTML = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  children.forEach(c=>{ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); });
+  return e;
+}
+
+function updateApiKeyStatus(){
+  const badge = document.getElementById('apikeyStatus');
+  if(state.apiKey.trim()){
+    badge.textContent = '실시간 AI 연결됨';
+    badge.className = 'apikey-status on';
+  } else {
+    badge.textContent = '기본 질문 카드 사용 중';
+    badge.className = 'apikey-status off';
+  }
+}
+
+function renderStepper(){
+  const wrap = document.getElementById('stepper');
+  wrap.innerHTML = '';
+  STEPS.forEach((s, i)=>{
+    const filled = isStepFilled(s.id);
+    const dot = el('div', { class:'step-dot' + (i===current?' active':'') + (filled?' done':''), style:`--dot-color:${s.color}` });
+    dot.onclick = ()=>{ current = i; renderAll(); };
+    const circ = el('div', { class:'circ' + (filled?' filled':'') });
+    circ.innerHTML = filled ? `<span class="check-mark">✓</span>` : s.emoji;
+    dot.appendChild(circ);
+    dot.appendChild(el('span', { class:'lbl' }, s.label));
+    wrap.appendChild(dot);
+  });
+}
+
+function isStepFilled(id){
+  if(id==='intro') return state.problem.trim().length>0;
+  if(id==='idea') return state.ideaHistory.length>0;
+  if(id==='final') return state.final.name.trim().length>0;
+  return false;
+}
+
+function renderViews(){
+  const wrap = document.getElementById('views');
+  wrap.innerHTML = '';
+  const stepDef = STEPS[current];
+  if(stepDef.id==='intro') wrap.appendChild(renderIntro());
+  else if(stepDef.id==='idea') wrap.appendChild(renderIdea());
+  else wrap.appendChild(renderFinal());
+}
+
+function navRow(canBack, canNext, nextLabel){
+  const row = el('div', { class:'nav-row' });
+  const back = el('button', { class:'btn ghost' }, '← 이전');
+  back.disabled = !canBack;
+  back.onclick = ()=>{ current = Math.max(0,current-1); renderAll(); };
+  const next = el('button', { class:'btn primary' }, nextLabel || '다음 →');
+  next.disabled = !canNext;
+  next.onclick = ()=>{ current = Math.min(STEPS.length-1,current+1); renderAll(); };
+  row.appendChild(back); row.appendChild(next);
+  return row;
+}
+
+function renderIntro(){
+  const card = el('div', { class:'card', style:'--accent:var(--bulb)' });
+  const hero = el('div', { class:'intro-hero' });
+  hero.appendChild(el('div', { class:'bulb-big' }, '💡'));
+  hero.appendChild(el('h2', {}, '어떤 불편함을 해결해 볼까요?'));
+  hero.appendChild(el('p', {}, '우리 주변, 학교, 집에서 겪은 불편했던 일이나 아쉬웠던 순간을 자유롭게 적어 보세요.'));
+  card.appendChild(hero);
+
+  const ex = el('div', { class:'example-box' }, '');
+  ex.innerHTML = '<b>이렇게 써보세요</b> · 예) 급식실에서 식판을 들고 줄을 설 때 손이 아팠다 / 우산을 쓰면 손이 하나 없어져서 짐을 들기 힘들었다';
+  card.appendChild(ex);
+
+  const ta = el('textarea', { placeholder:'예) 체육 시간에 줄넘기를 하다가 줄이 자꾸 꼬여서 불편했다...' });
+  ta.value = state.problem;
+  ta.oninput = ()=>{ state.problem = ta.value; renderStepper(); };
+  card.appendChild(ta);
+
+  card.appendChild(navRow(false, true));
+  return card;
+}
+
+function renderIdea(){
+  const card = el('div', { class:'card', style:'--accent:var(--c-idea)' });
+  card.appendChild(el('div', { class:'tech-tag', style:'--accent:var(--c-idea)' }, '🚀 아이디어 발전소'));
+  card.appendChild(el('h2', {}, '이 물건을 어떻게 바꾸면 더 좋아질까요?'));
+  card.appendChild(el('p', { class:'desc' }, '정답은 없어요. 떠오르는 대로 자유롭게 적고 피드백을 받아보세요. 여러 번 다듬을수록 더 멋진 발명품이 됩니다.'));
+
+  if(state.problem.trim()){
+    const reminder = el('div', { class:'example-box' }, '');
+    reminder.style.background = '#EEF3EE';
+    reminder.style.color = '#3a5a45';
+    reminder.innerHTML = `<b>내가 적은 문제 상황</b> · ${escapeHtml(state.problem)}`;
+    card.appendChild(reminder);
+  }
+
+  const ta = el('textarea', { placeholder:'예) 줄넘기 손잡이에 말랑말랑한 쿠션을 넣으면 어떨까? 아니면 손잡이 모양을 다르게...' });
+  ta.value = state.ideaDraft;
+  ta.oninput = ()=>{ state.ideaDraft = ta.value; };
+  card.appendChild(ta);
+
+  const aiBtn = el('button', { class:'ai-btn' }, state.ideaHistory.length ? '💭 다듬은 생각으로 다시 피드백 받기' : '💭 피드백 받기');
+  aiBtn.onclick = async ()=>{
+    if(!state.ideaDraft.trim()){
+      alert('먼저 아이디어를 적어주세요!');
+      return;
+    }
+    aiBtn.disabled = true;
+    const loadingBox = el('div', { class:'ai-feedback-box loading' });
+    loadingBox.appendChild(el('div', { class:'ai-tag' }, '생각하고 있어요'));
+    loadingBox.appendChild(el('div', { class:'ai-body' }, '💭 ...'));
+    aiBtn.insertAdjacentElement('afterend', loadingBox);
+    try{
+      const currentText = state.ideaDraft;
+      const roundNote = state.ideaHistory.length ? `(이 학생은 이전에도 이 주제로 생각을 적었고, 지금은 그 생각을 다듬어서 다시 적은 것입니다. 이전 생각: "${state.ideaHistory[state.ideaHistory.length-1].text}")` : '';
+      const userPrompt = `[학생이 해결하고 싶은 문제] ${state.problem || '(작성 안 함)'}
+[학생이 방금 적은 아이디어] ${currentText}
+${roundNote}
+
+이 학생의 아이디어에 피드백을 해줘.`;
+      const { text: feedback, isAI } = await getTeacherFeedback(userPrompt);
+      state.ideaHistory.push({ text: currentText, feedback, isAI, techniques:[] });
+      renderAll();
+    }catch(err){
+      loadingBox.classList.remove('loading');
+      loadingBox.classList.add('error');
+      loadingBox.querySelector('.ai-body').textContent = '피드백을 받아오지 못했어요. (오류: ' + (err && err.message ? err.message : err) + ')';
+      aiBtn.disabled = false;
+    }
+  };
+  card.appendChild(aiBtn);
+
+  if(state.ideaHistory.length){
+    const hist = el('div', { class:'history-list' });
+    state.ideaHistory.forEach((entry, idx)=>{
+      hist.appendChild(renderHistoryEntry(entry, idx));
+    });
+    card.appendChild(hist);
+  }
+
+  card.appendChild(navRow(true, true));
+  return card;
+}
+
+function renderHistoryEntry(entry, idx){
+  const item = el('div', { class:'history-item' });
+  item.appendChild(el('div', { class:'h-label' }, `${idx+1}차 생각`));
+  item.appendChild(el('div', { class:'h-text' }, entry.text));
+  const fb = el('div', { class:'h-fb' + (entry.isAI ? '' : ' fallback') });
+  fb.appendChild(el('div', { class:'h-fb-tag' }, entry.isAI ? '🤖 AI 선생님 피드백' : '💭 생각을 넓히는 질문'));
+  fb.appendChild(document.createTextNode(entry.feedback));
+  item.appendChild(fb);
+
+  item.appendChild(el('div', { class:'tag-hint' }, '이 생각, 어떤 발명 기법에 가까운 것 같나요? 골라보세요 (여러 개 선택 가능)'));
+  const chipRow = el('div', { class:'tag-chip-row' });
+  TECHNIQUES.forEach(t=>{
+    const active = entry.techniques.includes(t.id);
+    const chip = el('div', { class:'tag-chip' + (active?' active':''), style:`--chip-color:${t.color}` }, `${t.emoji} ${t.title}`);
+    chip.onclick = ()=>{
+      const i = entry.techniques.indexOf(t.id);
+      if(i>-1) entry.techniques.splice(i,1); else entry.techniques.push(t.id);
+      renderAll();
+    };
+    chipRow.appendChild(chip);
+  });
+  item.appendChild(chipRow);
+
+  if(entry.techniques.length){
+    const note = el('div', { class:'tag-desc-note' },
+      entry.techniques.map(id=>{
+        const t = TECH_BY_ID[id];
+        return `${t.emoji} ${t.title} — ${t.desc} (${t.example})`;
+      }).join('  ·  ')
+    );
+    item.appendChild(note);
+  }
+  return item;
+}
+
+function renderFinal(){
+  const card = el('div', { class:'card', id:'view-final', style:'--accent:#4a5563' });
+  card.appendChild(el('div', { class:'tech-tag', style:'--accent:#4a5563' }, '🏆 나의 발명 포트폴리오'));
+  card.appendChild(el('h2', {}, '생각을 모아 발명품을 완성해요'));
+  card.appendChild(el('p', { class:'desc' }, '지금까지 발전시킨 아이디어 중 가장 마음에 드는 것을 최종 발명품으로 정리해 보세요.'));
+
+  const usedIds = [...new Set(state.ideaHistory.flatMap(e=>e.techniques))];
+  if(usedIds.length){
+    card.appendChild(el('div', { style:'font-family:"Do Hyeon",sans-serif; font-size:.9rem; margin-bottom:8px;' }, '🏷️ 내가 활용한 발명 기법'));
+    const row = el('div', { class:'used-tags-row' });
+    usedIds.forEach(id=>{
+      const t = TECH_BY_ID[id];
+      row.appendChild(el('div', { class:'used-tag-pill', style:`background:${t.color}` }, `${t.emoji} ${t.title}`));
+    });
+    card.appendChild(row);
+  }
+
+  card.appendChild(el('h3', { style:'font-size:1.1rem; margin:18px 0 4px;' }, '📈 나의 생각 발전 기록'));
+  if(state.ideaHistory.length){
+    const hist = el('div', { class:'history-list' });
+    state.ideaHistory.forEach((entry, idx)=>{
+      const item = el('div', { class:'history-item' });
+      item.appendChild(el('div', { class:'h-label' }, `${idx+1}차 생각`));
+      item.appendChild(el('div', { class:'h-text' }, entry.text));
+      const fb = el('div', { class:'h-fb' + (entry.isAI ? '' : ' fallback') });
+      fb.appendChild(el('div', { class:'h-fb-tag' }, entry.isAI ? '🤖 AI 선생님 피드백' : '💭 생각을 넓히는 질문'));
+      fb.appendChild(document.createTextNode(entry.feedback));
+      item.appendChild(fb);
+      if(entry.techniques.length){
+        const tagsRow = el('div', { class:'used-tags-row', style:'margin:6px 0 0;' });
+        entry.techniques.forEach(id=>{
+          const t = TECH_BY_ID[id];
+          tagsRow.appendChild(el('div', { class:'used-tag-pill', style:`background:${t.color}; font-size:.74rem; padding:4px 10px;` }, `${t.emoji} ${t.title}`));
+        });
+        item.appendChild(tagsRow);
+      }
+      hist.appendChild(item);
+    });
+    card.appendChild(hist);
+  } else {
+    card.appendChild(el('p', { class:'growth-empty' }, '아직 기록이 없어요. 이전 단계에서 아이디어를 발전시켜 보세요.'));
+  }
+
+  const grid = el('div', { class:'final-grid', style:'margin-top:24px;' });
+  grid.appendChild(finalField('발명품 이름', 'name', 'input', '예) 손 안 아픈 급식 식판 손잡이'));
+  grid.appendChild(finalField('해결하는 문제 / 발명 이유', 'desc_problem', 'textarea', state.problem || '어떤 불편함을 해결하나요?'));
+  grid.appendChild(finalField('발명품 설명 (생김새, 사용 방법)', 'desc', 'textarea', '발명품이 어떻게 생겼고 어떻게 사용하는지 설명해보세요'));
+  grid.appendChild(finalField('사용한 재료', 'materials', 'input', '예) 플라스틱, 고무, 벨크로'));
+  grid.appendChild(finalField('이 발명품의 좋은 점', 'benefit', 'textarea', '이 발명품을 쓰면 무엇이 좋아지나요?'));
+  card.appendChild(grid);
+
+  const imgLabel = el('label', {}, '설계도/그림 사진 (선택)');
+  imgLabel.style.display='block'; imgLabel.style.fontFamily="'Do Hyeon',sans-serif";
+  imgLabel.style.fontSize='.85rem'; imgLabel.style.color='var(--muted)'; imgLabel.style.margin='16px 0 6px';
+  card.appendChild(imgLabel);
+
+  const drop = el('div', { class:'img-drop' }, state.final.img ? '' : '📷 그림을 그린 후 사진을 찍어 올려보세요 (클릭)');
+  if(state.final.img){
+    drop.innerHTML = '📷 그림을 그린 후 사진을 찍어 올려보세요 (클릭하여 변경)';
+    drop.appendChild(el('img', { src: state.final.img }));
+  }
+  const fileInput = el('input', { type:'file', accept:'image/*', style:'display:none' });
+  fileInput.onchange = (e)=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{ state.final.img = reader.result; renderAll(); };
+    reader.readAsDataURL(f);
+  };
+  drop.onclick = ()=> fileInput.click();
+  card.appendChild(drop);
+  card.appendChild(fileInput);
+
+  const imgDescLabel = el('label', {}, 'AI에게 발명품 모습 묘사 받기 (그림 참고용, API 키 필요)');
+  imgDescLabel.style.display='block'; imgDescLabel.style.fontFamily="'Do Hyeon',sans-serif";
+  imgDescLabel.style.fontSize='.85rem'; imgDescLabel.style.color='var(--muted)'; imgDescLabel.style.margin='16px 0 6px';
+  card.appendChild(imgDescLabel);
+
+  const imgDescBtn = el('button', { class:'ai-btn' }, '🎨 AI에게 발명품 모습 그려달라고 설명 부탁하기');
+  const imgDescBox = el('div', { class:'img-desc-box' }, state.imgDescription || '');
+  imgDescBox.style.display = state.imgDescription ? 'block' : 'none';
+  imgDescBtn.onclick = async ()=>{
+    if(!state.apiKey.trim()){
+      alert('이 기능은 상단의 Claude API 키를 입력해야 사용할 수 있어요. (기본 질문 카드로는 대체할 수 없는 기능이에요)');
+      return;
+    }
+    if(!state.final.name.trim() || !state.final.desc.trim()){
+      alert('먼저 발명품 이름과 설명을 적어주세요!');
+      return;
+    }
+    imgDescBtn.disabled = true;
+    imgDescBox.style.display = 'block';
+    imgDescBox.textContent = '🎨 상상해서 그리고 있어요...';
+    try{
+      const userPrompt = `발명품 이름: ${state.final.name}
+발명품 설명: ${state.final.desc}
+사용 재료: ${state.final.materials || '(작성 안 함)'}
+해결하는 문제: ${state.problem || '(작성 안 함)'}
+
+이 발명품이 어떻게 생겼을지 그림 그리기 참고용으로 생생하게 묘사해줘.`;
+      const description = await askClaudeReal(ILLUSTRATOR_SYSTEM_PROMPT, userPrompt);
+      state.imgDescription = description;
+      imgDescBox.textContent = description;
+    }catch(err){
+      imgDescBox.textContent = '묘사를 받아오지 못했어요. (오류: ' + (err && err.message ? err.message : err) + ')';
+    }finally{
+      imgDescBtn.disabled = false;
+    }
+  };
+  card.appendChild(imgDescBtn);
+  card.appendChild(imgDescBox);
+
+  const aiLabel = el('label', {}, '종합 피드백 (선택)');
+  aiLabel.style.display='block'; aiLabel.style.fontFamily="'Do Hyeon',sans-serif";
+  aiLabel.style.fontSize='.85rem'; aiLabel.style.color='var(--muted)'; aiLabel.style.margin='22px 0 6px';
+  card.appendChild(aiLabel);
+
+  const aiBtn = el('button', { class:'ai-btn' }, '💭 완성한 발명품 피드백 받기');
+  const fbBox = el('div', { class:'ai-feedback-box' + (state.finalFeedback && !state.finalFeedback.isAI ? ' fallback':'') }, '');
+  fbBox.style.display = state.finalFeedback ? 'block' : 'none';
+  fbBox.appendChild(el('div', { class:'ai-tag' }, state.finalFeedback && state.finalFeedback.isAI ? '🤖 AI 선생님의 종합 피드백' : '💭 종합 응원 메시지'));
+  const fbBody = el('div', { class:'ai-body' }, state.finalFeedback ? state.finalFeedback.text : '');
+  fbBox.appendChild(fbBody);
+
+  aiBtn.onclick = async ()=>{
+    if(!state.final.name.trim()){
+      alert('먼저 발명품 이름을 적어주세요!');
+      return;
+    }
+    aiBtn.disabled = true;
+    fbBox.classList.remove('error');
+    fbBox.style.display = 'block';
+    fbBox.classList.add('loading');
+    fbBody.textContent = '💭 생각하고 있어요...';
+    try{
+      const historySummary = state.ideaHistory.map((e,i)=>`${i+1}차: ${e.text}${e.techniques.length? ' [활용 기법: '+e.techniques.map(id=>TECH_BY_ID[id].title).join(', ')+']':''}`).join('\n');
+      const userPrompt = `[해결하려는 문제] ${state.problem || '(작성 안 함)'}
+
+[생각 발전 과정]
+${historySummary || '(기록 없음)'}
+
+[최종 발명품]
+이름: ${state.final.name}
+설명: ${state.final.desc || '(작성 안 함)'}
+재료: ${state.final.materials || '(작성 안 함)'}
+좋은 점: ${state.final.benefit || '(작성 안 함)'}
+
+이 학생이 완성한 최종 발명품에 대해 종합 피드백을 해줘.`;
+      const { text: feedback, isAI } = await getTeacherFeedback(userPrompt);
+      state.finalFeedback = { text: feedback, isAI };
+      fbBox.classList.remove('loading');
+      fbBox.classList.toggle('fallback', !isAI);
+      fbBox.querySelector('.ai-tag').textContent = isAI ? '🤖 AI 선생님의 종합 피드백' : '💭 종합 응원 메시지';
+      fbBody.textContent = feedback;
+    }catch(err){
+      fbBox.classList.remove('loading');
+      fbBox.classList.add('error');
+      fbBody.textContent = '피드백을 받아오지 못했어요. (오류: ' + (err && err.message ? err.message : err) + ')';
+    }finally{
+      aiBtn.disabled = false;
+    }
+  };
+  card.appendChild(aiBtn);
+  card.appendChild(fbBox);
+
+  const exportRow = el('div', { class:'export-row' });
+  const printBtn = el('button', { class:'btn primary' }, '🖨️ 포트폴리오 인쇄 / PDF 저장');
+  printBtn.onclick = ()=> window.print();
+  const saveBtn = el('button', { class:'btn ghost' }, '💾 텍스트 파일로 내보내기');
+  saveBtn.onclick = exportText;
+  exportRow.appendChild(printBtn);
+  exportRow.appendChild(saveBtn);
+  card.appendChild(exportRow);
+
+  card.appendChild(navRow(true, false));
+  return card;
+}
+
+function finalField(labelText, key, type, placeholder){
+  const wrap = el('div', { class:'final-field' });
+  wrap.appendChild(el('label', {}, labelText));
+  let input;
+  if(type==='textarea') input = el('textarea', { placeholder, rows:'3' });
+  else input = el('input', { type:'text', placeholder });
+
+  if(key!=='desc_problem'){
+    input.value = state.final[key] || '';
+    input.oninput = ()=>{ state.final[key] = input.value; renderStepper(); };
+  } else {
+    input.disabled = true;
+    input.value = state.problem;
+    input.style.opacity = '.7';
+  }
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function exportText(){
+  let out = `나만의 발명 아이디어 노트\n`;
+  out += `이름: ${state.stuName || '-'}   반: ${state.stuClass || '-'}\n`;
+  out += `\n[문제 발견]\n${state.problem || '(작성 없음)'}\n`;
+
+  out += `\n[생각 발전 기록]\n`;
+  if(state.ideaHistory.length){
+    state.ideaHistory.forEach((e,i)=>{
+      out += `\n${i+1}차 생각: ${e.text}\n`;
+      out += `${e.isAI ? 'AI 피드백' : '질문 카드'}: ${e.feedback}\n`;
+      if(e.techniques.length) out += `활용한 발명 기법: ${e.techniques.map(id=>TECH_BY_ID[id].title).join(', ')}\n`;
+    });
+  } else {
+    out += `(작성 없음)\n`;
+  }
+
+  out += `\n[최종 발명품]\n`;
+  out += `발명품 이름: ${state.final.name || '-'}\n`;
+  out += `사용 재료: ${state.final.materials || '-'}\n`;
+  out += `발명품 설명: ${state.final.desc || '-'}\n`;
+  out += `좋은 점: ${state.final.benefit || '-'}\n`;
+  if(state.finalFeedback) out += `\n[${state.finalFeedback.isAI ? 'AI 선생님 종합 피드백' : '종합 응원 메시지'}]\n${state.finalFeedback.text}\n`;
+  if(state.imgDescription) out += `\n[AI가 묘사한 발명품 모습]\n${state.imgDescription}\n`;
+
+  const blob = new Blob([out], { type:'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.stuName || '발명노트'}_발명포트폴리오.txt`;
+  a.click();
+}
+
+function renderAll(){
+  renderStepper();
+  renderViews();
+}
+
+document.getElementById('stuName').oninput = (e)=> state.stuName = e.target.value;
+document.getElementById('stuClass').oninput = (e)=> state.stuClass = e.target.value;
+document.getElementById('apiKeyInput').oninput = (e)=>{ state.apiKey = e.target.value; updateApiKeyStatus(); };
+document.getElementById('apiKeyInput').value = state.apiKey;
+
+updateApiKeyStatus();
+renderAll();
+</script>
+</body>
+</html>
